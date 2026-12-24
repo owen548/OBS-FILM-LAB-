@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OBS Film Lab" />
+  <meta name="theme-color" content="#0B0B0D" />
+  <meta name="description" content="OBS FILM LAB — Laboratoire local de traitement vidéo et simulation argentique." />
+  <title>OBS FILM LAB — Darkroom Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/icon-180.png" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- In-page Modal (remplace prompt/confirm natifs) -->
+  <div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <h2 id="modal-title" class="panel-title" style="color: var(--text-primary);">Action</h2>
+      <p id="modal-message" class="muted-text"></p>
+      <input id="modal-input" type="text" class="input-text hidden" />
+      <div class="btn-row" style="justify-content: flex-end;">
+        <button id="modal-cancel" type="button" class="btn btn-secondary btn-sm">Annuler</button>
+        <button id="modal-confirm" type="button" class="btn btn-primary btn-sm">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Darkroom (écrans hors Labo) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div style="min-width: 0;">
+          <p id="header-screen-code" class="brand-screen-code">01 — ACCUEIL</p>
+          <h1 class="brand-title">OBS FILM LAB</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="header-gpu-badge" class="badge badge-idle">GPU: Init</span>
+        <button type="button" class="icon-btn" data-nav-trigger="settings" aria-label="Paramètres" title="Paramètres">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+        <button type="button" class="btn-header-export" data-nav-trigger="export">EXPORT</button>
+      </div>
+    </div>
+
+    <!-- Navigation Desktop -->
+    <nav class="desktop-nav" aria-label="Navigation principale">
+      <button type="button" class="nav-btn" data-nav="home" aria-current="page">01 Accueil</button>
+      <button type="button" class="nav-btn" data-nav="projects">02 Bibliothèque</button>
+      <button type="button" class="nav-btn" data-nav="import">03 Importation</button>
+      <button type="button" class="nav-btn" data-nav="lab">04–10 Traitement</button>
+      <button type="button" class="nav-btn" data-nav="export">Exportation</button>
+      <button type="button" class="nav-btn" data-nav="diagnostic">Capacités</button>
+      <button type="button" class="nav-btn" data-nav="settings">Paramètres</button>
+    </nav>
+  </header>
+
+  <main class="app-main">
+
+    <!-- =========================================================
+         01 — ACCUEIL
+    ========================================================== -->
+    <section id="view-home" class="view-section is-active" aria-label="Accueil">
+      <div class="home-hero">
+        <h2 class="home-hero-brand">OBS FILM LAB</h2>
+        <p class="home-hero-sub">Laboratoire cinématographique</p>
+        <p class="home-hero-meta">CINEMA POST-PRODUCTION WORKSPACE • PHASE 6 • MOTEUR GPU LOCAL</p>
+
+        <div class="home-cta-stack">
+          <button id="btn-home-new-project" type="button" class="btn-hero-gold">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v16M17 4v16M12 9v6M9 12h6"/></svg>
+            <span>Nouveau projet</span>
+          </button>
+          <button type="button" class="btn-hero-dark" data-nav-trigger="lab">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17c3 0 4-10 8-10s5 10 8 10"/><path d="M4 12h16" stroke-dasharray="2 3"/></svg>
+            <span>Ouvrir le Laboratoire</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Projets récents -->
+      <div class="section-bar">
+        <h3 class="section-bar-title">Projets récents</h3>
+        <button type="button" class="link-gold" data-nav-trigger="projects">Bibliothèque →</button>
+      </div>
+      <div id="home-recent-list" class="recent-list"></div>
+
+      <!-- KPIs matériels & état local -->
+      <div class="grid-4" style="margin-bottom: 16px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Moteur GPU</div>
+          <div id="home-kpi-gpu" class="kpi-value">Détection...</div>
+          <div id="home-kpi-gpu-sub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">WebCodecs</div>
+          <div id="home-kpi-codecs" class="kpi-value">Détection...</div>
+          <div id="home-kpi-codecs-sub" class="kpi-sub">—</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Projets locaux</div>
+          <div id="home-kpi-projects" class="kpi-value">0</div>
+          <div id="home-kpi-projects-sub" class="kpi-sub">IndexedDB local</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Sauvegarde 7j</div>
+          <div id="home-kpi-backup" class="kpi-value">À effectuer</div>
+          <div id="home-kpi-backup-sub" class="kpi-sub">Export JSON local</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Feuille de route · Cahier des charges v1.0</h3>
+          <div class="btn-row" style="gap: 6px;">
+            <span id="home-pwa-badge" class="badge badge-idle">Mode Web</span>
+            <button type="button" class="btn btn-secondary btn-sm" data-nav-trigger="diagnostic">Capacités</button>
+            <button id="btn-quick-backup" type="button" class="btn btn-gold-outline btn-sm">Sauvegarde</button>
+          </div>
+        </div>
+        <div class="roadmap-grid">
+          <div class="roadmap-item"><span><strong>Phase 1</strong> · Fondation, PWA, Import, Analyse</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 2</strong> · VideoFrame &amp; Pipeline GPU</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 3</strong> · Export MP4 &amp; Sync Audio</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 4</strong> · Colorimétrie, IDT/ODT &amp; HSL</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 5</strong> · Film Stocks, Developer &amp; Print</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 6</strong> · Grain, Halation, Bloom &amp; Gate</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 7</strong> · Scopes, Presets &amp; Catalogue Dehancer</span><span class="badge badge-ok">ACTIF</span></div>
+          <div class="roadmap-item"><span><strong>Phase 8</strong> · Optimisation 4K, Thermique &amp; Validation v1.0</span><span class="badge badge-ok">ACTIF</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         02 — BIBLIOTHÈQUE DE PROJETS
+    ========================================================== -->
+    <section id="view-projects" class="view-section" aria-label="Bibliothèque de projets">
+      <div class="screen-heading-row">
+        <div>
+          <p class="screen-kicker">02 — BIBLIOTHÈQUE DE PROJETS</p>
+          <h2 class="screen-title">Bibliothèque de projets</h2>
+          <p id="projects-count-sub" class="screen-subline">0 PROJET • INDEXEDDB LOCAL</p>
+        </div>
+        <button id="btn-new-project" type="button" class="btn btn-gold-outline btn-sm">+ Nouveau</button>
+      </div>
+
+      <div id="projects-list" class="projects-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         03 — IMPORTATION VIDÉO
+    ========================================================== -->
+    <section id="view-import" class="view-section" aria-label="Importation et analyse vidéo">
+      <div class="screen-heading-row" style="align-items: center;">
+        <div>
+          <h2 class="screen-title" style="font-size: 20px; letter-spacing: 0.04em;">03 — IMPORTATION VIDÉO</h2>
+          <p class="screen-subline">DARKROOM WORKSPACE • ANALYSE LOCALE PAR TRANCHES</p>
+        </div>
+        <span class="badge badge-idle">REC.709 / LOG</span>
+      </div>
+
+      <div id="import-dropzone" class="import-zone" style="margin-bottom: 16px;">
+        <svg class="import-film-icon" viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="2"/>
+          <path d="M7 4v16M17 4v16M3 8h4M3 12h18M3 16h4M17 8h4M17 16h4"/>
+        </svg>
+        <div style="font-size: 17px; font-weight: 700; color: var(--text-primary);">
+          Sélectionner un média vidéo
+        </div>
+        <div class="muted-text">
+          MOV, MP4 · ProRes RAW / 422 (HQ, LT, Proxy), HEVC (H.265), H.264 · Rec. 709, Rec. 2020 HDR, P3 D65, Apple Log 1 &amp; 2
+        </div>
+        <div class="import-source-row">
+          <label class="import-source-btn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5-6 6-3-3-4 4"/></svg>
+            <span>Photos</span>
+            <input id="input-video-file" type="file" accept="video/*,.mov,.mp4,.m4v" class="sr-only" />
+          </label>
+          <label class="import-source-btn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Fichiers</span>
+            <input id="input-video-files" type="file" accept="video/*,.mov,.mp4,.m4v" class="sr-only" />
+          </label>
+        </div>
+      </div>
+
+      <div id="media-report-panel" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">FICHIER SÉLECTIONNÉ · FICHE TECHNIQUE</h3>
+            <p id="media-filename-label" class="muted-text mono" style="margin-top: 3px; color: var(--text-primary);">—</p>
+          </div>
+          <div class="btn-row">
+            <button id="btn-open-in-lab" type="button" class="btn btn-primary btn-sm">Ouvrir dans le Laboratoire</button>
+            <button id="btn-create-project-from-media" type="button" class="btn btn-gold-outline btn-sm">Enregistrer projet</button>
+            <button id="btn-clear-media" type="button" class="btn btn-secondary btn-sm">Fermer</button>
+          </div>
+        </div>
+
+        <div id="media-alert-container"></div>
+
+        <!-- Conversion d'entrée : Détection automatique + Sélection manuelle Codec & Espace Colorimétrique -->
+        <div class="preset-save-box" style="margin-bottom: 14px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;">
+            <span class="darkroom-sublabel" style="margin: 0;">CONVERSION D’ENTRÉE · CODEC &amp; ESPACE COLORIMÉTRIQUE</span>
+            <span id="import-conv-badge" class="badge badge-ok">AUTO DÉTECTÉ</span>
+          </div>
+          <div class="profile-grid" style="margin-bottom: 6px;">
+            <div class="field-stack">
+              <label for="import-codec-select" class="field-label">Codec source (Auto / Manuel)</label>
+              <select id="import-codec-select" class="select-input">
+                <option value="auto" selected>Détection automatique</option>
+                <option value="prores_raw_hq">Apple ProRes RAW HQ</option>
+                <option value="prores_raw">Apple ProRes RAW</option>
+                <option value="prores_422_hq">Apple ProRes 422 HQ</option>
+                <option value="prores_422">Apple ProRes 422</option>
+                <option value="prores_422_lt">Apple ProRes 422 LT</option>
+                <option value="prores_422_proxy">Apple ProRes 422 Proxy</option>
+                <option value="hevc">HEVC (H.265)</option>
+                <option value="h264">H.264</option>
+              </select>
+            </div>
+            <div class="field-stack">
+              <label for="import-colorspace-select" class="field-label">Espace colorimétrique (IDT)</label>
+              <select id="import-colorspace-select" class="select-input">
+                <option value="auto" selected>Détection automatique</option>
+                <option value="rec709">Rec. 709</option>
+                <option value="rec2020_hdr">Rec. 2020 - HDR</option>
+                <option value="p3_d65">P3 D65</option>
+                <option value="apple_log">Apple Log - HDR</option>
+                <option value="apple_log2">Apple Log 2 - HDR</option>
+              </select>
+            </div>
+          </div>
+          <div id="import-conv-summary" class="muted-text mono" style="font-size: 11px;">
+            Détection automatique active : la conversion colorimétrique s’appliquera dès l’ouverture dans Traitement.
+          </div>
+        </div>
+
+        <div class="meta-grid" style="margin-bottom: 16px;">
+          <div class="kpi-card"><div class="kpi-label">Taille / Conteneur</div><div id="meta-size-container" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Durée</div><div id="meta-duration" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Résolution</div><div id="meta-resolution" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Fréquence (FPS)</div><div id="meta-fps" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Codec vidéo</div><div id="meta-vcodec" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Profondeur</div><div id="meta-bitdepth" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Espace couleur</div><div id="meta-primaries" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Profil Gamma</div><div id="meta-transfer" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Piste audio</div><div id="meta-audio" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Lecture Safari</div><div id="meta-playable" class="kpi-value">—</div></div>
+        </div>
+
+        <div class="video-stage">
+          <video id="import-video-preview" controls playsinline webkit-playsinline="true" x-webkit-airplay="deny" disablePictureInPicture controlsList="nofullscreen" preload="auto"></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         04–10 — LABORATOIRE STUDIO DARKROOM (ADAPTATIF 16:9 / 9:16 / OPEN GATE)
+    ========================================================== -->
+    <section id="view-lab" class="view-section lab-studio-shell" aria-label="Laboratoire GPU">
+      <!-- Barre supérieure Darkroom (maquettes 04 à 09) -->
+      <div class="lab-topbar">
+        <div class="lab-top-left">
+          <div class="lab-brand-block">
+            <div class="lab-brand-name">OBS FILM LAB</div>
+            <div id="lab-module-code" class="lab-module-code">04 — TRAITEMENT</div>
+          </div>
+          <div class="lab-top-divider"></div>
+          <div class="lab-file-block">
+            <div class="lab-file-row">
+              <span id="lab-source-label" class="lab-file-name">Aucune source</span>
+              <span class="lab-live-dot" aria-hidden="true"></span>
+            </div>
+            <div id="lab-file-sub" class="lab-file-sub">24.00 FPS • REC.709</div>
+          </div>
+        </div>
+
+        <div class="lab-top-right">
+          <button type="button" class="icon-btn" data-nav-trigger="import" aria-label="Importer une vidéo" title="Importer une vidéo">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
+          </button>
+          <button type="button" class="icon-btn" data-nav-trigger="settings" aria-label="Paramètres" title="Paramètres">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button type="button" class="btn-gold-export" data-nav-trigger="export">EXPORT</button>
+        </div>
+      </div>
+
+      <!-- Fenêtre de prévisualisation vidéo dédiée (style studio / CapCut, adaptative 16:9 / 9:16 / Open Gate) -->
+      <div class="lab-studio-viewport">
+        <div class="lab-hud-badges">
+          <span id="lab-aspect-badge" class="lab-hud-pill">16:9 · 1920×1080</span>
+          <span id="lab-backend-badge" class="badge badge-idle">GPU</span>
+        </div>
+
+        <div class="lab-hud-compare" role="group" aria-label="Comparaison Avant / Après">
+          <button id="btn-lab-before" type="button" class="lab-compare-seg">Avant</button>
+          <button id="btn-lab-after" type="button" class="lab-compare-seg is-active">Après</button>
+        </div>
+
+        <div id="lab-stage-frame" class="lab-stage-frame" data-orientation="landscape">
+          <video id="lab-hidden-video" playsinline webkit-playsinline="true" x-webkit-airplay="deny" disablePictureInPicture preload="auto" class="lab-stage-video-bg"></video>
+          <audio id="lab-inline-audio" preload="auto" playsinline webkit-playsinline="true"></audio>
+          <canvas id="lab-gpu-canvas" width="1920" height="1080"></canvas>
+          <div id="lab-split-line" class="lab-split-line hidden" aria-hidden="true"></div>
+          <div id="lab-split-overlay" class="lab-split-labels hidden">
+            <span class="lab-split-pill">ORIGINAL</span>
+            <span class="lab-split-pill">TRAITÉ GPU</span>
+          </div>
+        </div>
+
+        <button id="btn-lab-sheet-collapse" type="button" class="lab-expand-btn" aria-label="Afficher la vidéo en plein cadre" title="Replier / Déplier le panneau">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        </button>
+
+        <div id="lab-empty-state" class="lab-empty-overlay">
+          <div style="font-size: 14px; font-weight: 700; color: var(--text-primary);">Aucune vidéo active dans le studio</div>
+          <div class="muted-text" style="max-width: 340px;">
+            Importez une vidéo locale ou testez le plan de travail adaptatif (16:9, 9:16, Open Gate) :
+          </div>
+          <div class="btn-row" style="justify-content: center; margin-top: 6px;">
+            <button type="button" class="btn btn-primary btn-sm" data-nav-trigger="import">Importer vidéo</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-pattern="16:9">Mire 16:9</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-pattern="9:16">Mire 9:16</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-load-pattern="open_gate_4_3">Open Gate 4:3</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Barre de temps / scrub -->
+      <div class="lab-scrub-strip">
+        <span id="lab-time-cur" class="lab-time-inline">00:00.0</span>
+        <input id="lab-seek" type="range" min="0" max="1000" value="0" disabled class="lab-range lab-seek-inline" aria-label="Position vidéo" />
+        <span id="lab-time-dur" class="lab-time-inline">00:00.0</span>
+      </div>
+
+      <!-- Barre horizontale des modules avec soulignement or (maquettes 05–09) -->
+      <nav class="lab-module-tabs" aria-label="Modules de traitement">
+        <button type="button" class="lab-mod-tab is-active" data-lab-tool="traitement">Traitement</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="color">Colorimétrie</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="film">Film Stocks</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="developer">Film Developer</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="print">Print Film</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="effects">Film Effects</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="gate">Film Gate</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="scopes">Scopes</button>
+        <button type="button" class="lab-mod-tab" data-lab-tool="presets">Presets</button>
+      </nav>
+
+      <!-- Panneau de module Darkroom (repliable) -->
+      <div id="lab-bottom-sheet" class="lab-bottom-sheet">
+        <div class="lab-sheet-card">
+          <div class="lab-sheet-header">
+            <div class="lab-sheet-title-wrap">
+              <button id="btn-lab-submenu-back" type="button" class="lab-back-btn hidden" aria-label="Retour au menu précédent" title="Retour au menu précédent">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+                <span>Retour</span>
+              </button>
+              <span id="lab-sheet-title" class="lab-sheet-title">04 — PIPELINE ACTIF</span>
+            </div>
+            <div class="btn-row" style="gap: 6px; align-items: center;">
+              <span id="lab-sheet-status" class="badge badge-gold">ACTIVE</span>
+              <button type="button" class="icon-btn" style="width: 26px; height: 26px;" data-lab-reset title="Réinitialiser tout" aria-label="Réinitialiser">
+                <svg viewBox="0 0 24 24" style="width: 15px; height: 15px;"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="lab-sheet-body">
+            <!-- ===================================================
+                 04 — TRAITEMENT (PIPELINE ACTIF + APERÇU + MIRE)
+            ==================================================== -->
+            <div data-tool-panel="traitement">
+              <div id="lab-pipeline-summary">
+                <button type="button" class="pipeline-row" data-jump-tool="color">
+                  <div>
+                    <div class="pipeline-row-title">Colorimétrie <span id="pipe-badge-color" class="badge badge-idle">OFF</span></div>
+                    <div id="pipe-sub-color" class="pipeline-row-sub">EXPOSURE +0.00 EV • CONTRAST 1.00 • SAT 1.00</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="film">
+                  <div>
+                    <div class="pipeline-row-title">Film Stocks <span id="pipe-badge-film" class="badge badge-idle">OFF</span></div>
+                    <div id="pipe-sub-film" class="pipeline-row-sub">AUCUNE PELLICULE ACTIVE</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="developer">
+                  <div>
+                    <div class="pipeline-row-title">Film Developer <span id="pipe-badge-dev" class="badge badge-idle">OFF</span></div>
+                    <div id="pipe-sub-dev" class="pipeline-row-sub">PUSH +0.0 EV • GAMMA 1.00 • DENSITÉ +0</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="print">
+                  <div>
+                    <div class="pipeline-row-title">Print Film <span id="pipe-badge-print" class="badge badge-idle">OFF</span></div>
+                    <div id="pipe-sub-print" class="pipeline-row-sub">AUCUN TIRAGE ACTIF</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="effects">
+                  <div>
+                    <div class="pipeline-row-title">Film Effects <span id="pipe-badge-effects" class="badge badge-idle">OFF</span></div>
+                    <div id="pipe-sub-effects" class="pipeline-row-sub">GRAIN 0% • HALATION 0% • BLOOM 0%</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="gate">
+                  <div>
+                    <div class="pipeline-row-title">Film Gate &amp; Vignette <span id="pipe-badge-gate" class="badge badge-idle">OFF</span></div>
+                    <div id="pipe-sub-gate" class="pipeline-row-sub">PLEIN CADRE NATIF • VIGNETTE 0%</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="scopes">
+                  <div>
+                    <div class="pipeline-row-title">Scopes Temps Réel <span id="pipe-badge-scopes" class="badge badge-gold">LIVE</span></div>
+                    <div id="pipe-sub-scopes" class="pipeline-row-sub">HISTOGRAMME • PARADE RGB • WAVEFORM • VECTORSCOPE</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+                <button type="button" class="pipeline-row" data-jump-tool="presets">
+                  <div>
+                    <div class="pipeline-row-title">Presets Cinéma &amp; Perso <span id="pipe-badge-presets" class="badge badge-idle">AUCUN</span></div>
+                    <div id="pipe-sub-presets" class="pipeline-row-sub">5 LOOKS OBS INTÉGRÉS + PRESETS UTILISATEUR LOCAUX</div>
+                  </div>
+                  <span style="color: var(--text-muted);">›</span>
+                </button>
+              </div>
+
+              <div class="darkroom-sublabel">APERÇU, COMPARATIF SPLIT &amp; FORMATS</div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-split">Split Avant / Après</label>
+                  <span id="lab-val-split" class="slider-val">0%</span>
+                </div>
+                <input id="lab-split" type="range" min="0" max="100" step="1" value="0" class="lab-range" />
+              </div>
+
+              <div class="profile-grid">
+                <div class="field-stack">
+                  <label for="lab-quality" class="field-label">Résolution d'aperçu GPU</label>
+                  <select id="lab-quality" class="select-input">
+                    <option value="720p">Aperçu 720p (fluide)</option>
+                    <option value="1080p" selected>Aperçu 1080p (équilibré)</option>
+                    <option value="native">Résolution native</option>
+                  </select>
+                </div>
+                <div class="field-stack">
+                  <span class="field-label">Mire multi-formats</span>
+                  <div class="lab-aspect-row">
+                    <button type="button" class="lab-aspect-pill is-active" data-synth-aspect="16:9">16:9</button>
+                    <button type="button" class="lab-aspect-pill" data-synth-aspect="9:16">9:16</button>
+                    <button type="button" class="lab-aspect-pill" data-synth-aspect="open_gate_4_3">4:3</button>
+                    <button type="button" class="lab-aspect-pill" data-synth-aspect="open_gate_3_2">3:2</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="lab-telemetry-strip">
+                <span>GPU: <strong id="lab-stat-gpu">—</strong></span>
+                <span>FPS: <strong id="lab-stat-fps">—</strong></span>
+                <span>Aperçu: <strong id="lab-stat-res">—</strong></span>
+                <span>VF: <strong id="lab-stat-vf">0</strong></span>
+              </div>
+            </div>
+
+            <!-- ===================================================
+                 05 — COLORIMÉTRIE (IDT/ODT + PRIMAIRES + TONALITÉ + HSL)
+            ==================================================== -->
+            <div data-tool-panel="color" class="hidden">
+              <div class="profile-grid">
+                <div class="field-stack">
+                  <label for="lab-in-profile" class="field-label">Entrée (IDT)</label>
+                  <select id="lab-in-profile" class="select-input">
+                    <option value="rec709" selected>Rec. 709</option>
+                    <option value="rec2020_hdr">Rec. 2020 - HDR</option>
+                    <option value="p3_d65">P3 D65</option>
+                    <option value="apple_log">Apple Log - HDR</option>
+                    <option value="apple_log2">Apple Log 2 - HDR</option>
+                    <option value="hlg">HDR HLG (Rec.2020)</option>
+                    <option value="rec2020">Rec. 2020 (SDR)</option>
+                    <option value="slog3">Sony S-Log3</option>
+                  </select>
+                </div>
+                <div class="field-stack">
+                  <label for="lab-out-profile" class="field-label">Sortie (ODT)</label>
+                  <select id="lab-out-profile" class="select-input">
+                    <option value="rec709_filmic" selected>Rec.709 Filmic</option>
+                    <option value="rec709">Rec.709 Standard</option>
+                    <option value="rec709_g24">Rec.709 Gamma 2.4</option>
+                    <option value="apple_g20">Apple Gamma 2.0</option>
+                    <option value="dvr_wg_int">DVR WG / Intermediate</option>
+                    <option value="dvr_wg_709">DVR WG / Rec.709</option>
+                    <option value="cineon_log">Cineon Film Log</option>
+                    <option value="rec2020">Rec.2020 Wide</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-exposure">EXPOSURE</label>
+                  <span id="lab-val-exposure" class="slider-val">+0.00 EV</span>
+                </div>
+                <input id="lab-exposure" type="range" min="-3" max="3" step="0.05" value="0" class="lab-range" />
+                <div class="ruler-ticks"><span>-3.0</span><span>0.0</span><span>+3.0</span></div>
+              </div>
+
+              <div class="darkroom-sublabel">WHITE BALANCE</div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-temp">Temperature</label>
+                  <span id="lab-val-temp" class="slider-val">+0.00</span>
+                </div>
+                <input id="lab-temp" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range lab-range-temp" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-tint">Tint</label>
+                  <span id="lab-val-tint" class="slider-val">+0.00</span>
+                </div>
+                <input id="lab-tint" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range lab-range-tint" />
+              </div>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-contrast">CONTRAST</label>
+                  <span id="lab-val-contrast" class="slider-val">1.00</span>
+                </div>
+                <input id="lab-contrast" type="range" min="0.5" max="1.8" step="0.02" value="1" class="lab-range" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-saturation">SATURATION</label>
+                  <span id="lab-val-saturation" class="slider-val">1.00</span>
+                </div>
+                <input id="lab-saturation" type="range" min="0" max="2" step="0.02" value="1" class="lab-range" />
+              </div>
+
+              <!-- Accordéon Tonalité 5 zones -->
+              <details class="darkroom-accordion">
+                <summary>TONALITÉ (5 ZONES)</summary>
+                <div class="darkroom-accordion-body">
+                  <div class="slider-group">
+                    <div class="slider-header"><label for="lab-whites">Blancs</label><span id="lab-val-whites" class="slider-val">+0</span></div>
+                    <input id="lab-whites" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><label for="lab-highlights">Hautes lumières</label><span id="lab-val-highlights" class="slider-val">+0</span></div>
+                    <input id="lab-highlights" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><label for="lab-midtones">Tons moyens</label><span id="lab-val-midtones" class="slider-val">+0</span></div>
+                    <input id="lab-midtones" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><label for="lab-shadows">Ombres</label><span id="lab-val-shadows" class="slider-val">+0</span></div>
+                    <input id="lab-shadows" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                  <div class="slider-group" style="margin-bottom: 0;">
+                    <div class="slider-header"><label for="lab-blacks">Noirs</label><span id="lab-val-blacks" class="slider-val">+0</span></div>
+                    <input id="lab-blacks" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                </div>
+              </details>
+
+              <!-- Accordéon HSL 6 bandes -->
+              <details class="darkroom-accordion">
+                <summary>COULEURS SÉLECTIVES (HSL 6 BANDES)</summary>
+                <div class="darkroom-accordion-body">
+                  <div class="hsl-band-grid" role="group" aria-label="Bandes de couleurs">
+                    <button type="button" class="hsl-band-btn" data-hsl-band="0"><span class="hsl-dot" style="background:#ef4444;"></span>Rouge</button>
+                    <button type="button" class="hsl-band-btn is-active" data-hsl-band="1"><span class="hsl-dot" style="background:#f97316;"></span>Orange</button>
+                    <button type="button" class="hsl-band-btn" data-hsl-band="2"><span class="hsl-dot" style="background:#eab308;"></span>Jaune</button>
+                    <button type="button" class="hsl-band-btn" data-hsl-band="3"><span class="hsl-dot" style="background:#22c55e;"></span>Vert</button>
+                    <button type="button" class="hsl-band-btn" data-hsl-band="4"><span class="hsl-dot" style="background:#06b6d4;"></span>Cyan</button>
+                    <button type="button" class="hsl-band-btn" data-hsl-band="5"><span class="hsl-dot" style="background:#3b82f6;"></span>Bleu</button>
+                  </div>
+                  <div class="slider-header" style="margin-bottom: 8px;">
+                    <span id="lab-hsl-active-label" class="mono" style="font-size: 11px; color: var(--gold);">Bande active : Orange / Carnations</span>
+                    <button id="btn-lab-hsl-reset-band" type="button" class="btn btn-secondary btn-sm" style="padding: 3px 8px; font-size: 10.5px;">Zéro bande</button>
+                  </div>
+                  <div class="slider-group">
+                    <div class="slider-header"><label for="lab-hsl-hue">Décalage Teinte</label><span id="lab-val-hsl-hue" class="slider-val">+0°</span></div>
+                    <input id="lab-hsl-hue" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                  <div class="slider-group" style="margin-bottom: 0;">
+                    <div class="slider-header"><label for="lab-hsl-sat">Saturation bande</label><span id="lab-val-hsl-sat" class="slider-val">+0%</span></div>
+                    <input id="lab-hsl-sat" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range" />
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <!-- ===================================================
+                 06 — FILM STOCKS (FILTRES MARQUES + CARTES OR)
+            ==================================================== -->
+            <div data-tool-panel="film" class="hidden">
+              <div class="brand-filter-row" role="group" aria-label="Filtrer par marque">
+                <button type="button" class="brand-pill is-active" data-stock-brand="ALL">TOUS</button>
+                <button type="button" class="brand-pill" data-stock-brand="Kodak">KODAK</button>
+                <button type="button" class="brand-pill" data-stock-brand="Fujifilm">FUJIFILM</button>
+                <button type="button" class="brand-pill" data-stock-brand="Konica">KONICA</button>
+                <button type="button" class="brand-pill" data-stock-brand="Ilford">ILFORD</button>
+                <button type="button" class="brand-pill" data-stock-brand="CineStill">CINESTILL</button>
+                <button type="button" class="brand-pill" data-stock-brand="Lomo/ORWO">LOMO / ORWO</button>
+              </div>
+              <div id="lab-stock-cards" class="stock-cards-grid"></div>
+              <select id="lab-film-stock" class="sr-only" aria-hidden="true">
+                <option value="none" selected>Aucune</option>
+                <option value="kodak_250d">Kodak Vision3 250D</option>
+                <option value="kodak_500t">Kodak Vision3 500T</option>
+                <option value="kodak_50d">Kodak Vision3 50D</option>
+                <option value="kodak_portra400">Kodak Portra 400</option>
+                <option value="kodak_ektachrome">Kodak Ektachrome E100</option>
+                <option value="fuji_eterna">Fujifilm Eterna 250D</option>
+                <option value="fuji_pro400h">Fujifilm Pro 400H</option>
+                <option value="cinestill_800t">CineStill 800T</option>
+                <option value="ilford_hp5">Ilford HP5 Plus 400</option>
+              </select>
+              <p id="lab-film-stock-note" class="pending-profiles-note" style="margin-top: 0;">
+                Neutre — Bypass complet de la couche négative.
+              </p>
+            </div>
+
+            <!-- ===================================================
+                 07 — FILM DEVELOPER
+            ==================================================== -->
+            <div data-tool-panel="developer" class="hidden">
+              <div class="darkroom-sublabel">EXPOSITION &amp; DENSITÉ</div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-dev-push">PUSH / PULL</label>
+                  <span id="lab-val-dev-push" class="slider-val">+0.0 EV</span>
+                </div>
+                <input id="lab-dev-push" type="range" min="-2" max="2" step="0.1" value="0" class="lab-range" />
+                <div class="ruler-ticks"><span>-2.0</span><span>0.0</span><span>+2.0</span></div>
+              </div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-dev-contrast">CONTRASTE CHIMIQUE (GAMMA)</label>
+                  <span id="lab-val-dev-contrast" class="slider-val">1.00</span>
+                </div>
+                <input id="lab-dev-contrast" type="range" min="0.6" max="1.6" step="0.02" value="1" class="lab-range" />
+              </div>
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-dev-density">DENSITÉ SOUSTRACTIVE</label>
+                  <span id="lab-val-dev-density" class="slider-val">+0</span>
+                </div>
+                <input id="lab-dev-density" type="range" min="-0.5" max="0.5" step="0.02" value="0" class="lab-range" />
+              </div>
+
+              <div class="darkroom-sublabel">CHIMIE &amp; COULEUR</div>
+              <div class="slider-group" style="margin-bottom: 0;">
+                <div class="slider-header">
+                  <label for="lab-dev-color">COUPLAGE COLORANTS (BOOST)</label>
+                  <span id="lab-val-dev-color" class="slider-val">1.00</span>
+                </div>
+                <input id="lab-dev-color" type="range" min="0.5" max="1.5" step="0.02" value="1" class="lab-range" />
+              </div>
+            </div>
+
+            <!-- ===================================================
+                 08 — PRINT FILM (CARTES HORIZONTALES + SLIDERS)
+            ==================================================== -->
+            <div data-tool-panel="print" class="hidden">
+              <div id="lab-print-cards" class="print-cards-strip"></div>
+              <select id="lab-print-film" class="sr-only" aria-hidden="true">
+                <option value="none" selected>Linear</option>
+                <option value="cineon_log">Cineon Film Log</option>
+                <option value="kodak_2383">Kodak 2383 Print Film</option>
+                <option value="fuji_3513">Fujifilm 3513 Print Film</option>
+                <option value="kodak_endura">Kodak Endura Glossy Paper</option>
+                <option value="slavich_bromportrait">Slavich Bromportrait BW Paper</option>
+                <option value="ilford_multigrade">Ilford Multigrade FB Paper</option>
+              </select>
+
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-print-strength">INTENSITÉ DU TIRAGE</label>
+                  <span id="lab-val-print-strength" class="slider-val">85%</span>
+                </div>
+                <input id="lab-print-strength" type="range" min="0" max="1" step="0.02" value="0.85" class="lab-range" />
+              </div>
+              <div class="slider-group" style="margin-bottom: 6px;">
+                <div class="slider-header">
+                  <label for="lab-print-warmth">COLOR HEAD (CHAUD / FROID)</label>
+                  <span id="lab-val-print-warmth" class="slider-val">+0.00</span>
+                </div>
+                <input id="lab-print-warmth" type="range" min="-1" max="1" step="0.02" value="0" class="lab-range lab-range-temp" />
+              </div>
+              <p id="lab-print-film-note" class="pending-profiles-note" style="margin-top: 0;">
+                Sortie directe sans émulation de papier ou de copie positive.
+              </p>
+            </div>
+
+            <!-- ===================================================
+                 09 — FILM EFFECTS (GRAIN 8/16/35/65mm + HALATION + BLOOM)
+            ==================================================== -->
+            <div data-tool-panel="effects" class="hidden">
+              <div id="card-effect-grain" class="effect-card">
+                <div class="effect-card-head">
+                  <span class="effect-card-title">FILM GRAIN</span>
+                  <span id="badge-effect-grain" class="badge badge-idle">OFF</span>
+                </div>
+                <div class="field-stack" style="margin-bottom: 10px;">
+                  <label for="lab-grain-format" class="field-label">Profil (Format &amp; ISO)</label>
+                  <select id="lab-grain-format" class="select-input">
+                    <option value="8mm_250">8 mm ISO 250</option>
+                    <option value="8mm_500">8 mm ISO 500</option>
+                    <option value="16mm_50">16 mm ISO 50</option>
+                    <option value="16mm_250">16 mm ISO 250</option>
+                    <option value="16mm_500">16 mm ISO 500</option>
+                    <option value="35mm_50">35 mm ISO 50</option>
+                    <option value="35mm_250" selected>35 mm ISO 250</option>
+                    <option value="35mm_500">35 mm ISO 500</option>
+                    <option value="65mm_50">65 mm ISO 50</option>
+                    <option value="65mm_250">65 mm ISO 250</option>
+                    <option value="65mm_500">65 mm ISO 500</option>
+                  </select>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-header"><label for="lab-grain-amount">Amount</label><span id="lab-val-grain-amount" class="slider-val">0%</span></div>
+                  <input id="lab-grain-amount" type="range" min="0" max="1" step="0.02" value="0" class="lab-range" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-header"><label for="lab-grain-size">Size</label><span id="lab-val-grain-size" class="slider-val">1.00×</span></div>
+                  <input id="lab-grain-size" type="range" min="0.5" max="2" step="0.05" value="1" class="lab-range" />
+                </div>
+                <div class="slider-group" style="margin-bottom: 4px;">
+                  <div class="slider-header"><label for="lab-grain-shadow">Densité ombres</label><span id="lab-val-grain-shadow" class="slider-val">35%</span></div>
+                  <input id="lab-grain-shadow" type="range" min="0" max="1" step="0.05" value="0.35" class="lab-range" />
+                </div>
+                <p id="lab-grain-format-note" class="pending-profiles-note" style="margin: 2px 0 0;">
+                  35 mm ISO 250 — Référence cinéma long-métrage équilibrée.
+                </p>
+              </div>
+
+              <div id="card-effect-halation" class="effect-card">
+                <div class="effect-card-head">
+                  <span class="effect-card-title">HALATION</span>
+                  <span id="badge-effect-halation" class="badge badge-idle">OFF</span>
+                </div>
+                <div class="field-stack" style="margin-bottom: 10px;">
+                  <label for="lab-hal-profile" class="field-label">Profil Halation</label>
+                  <select id="lab-hal-profile" class="select-input">
+                    <option value="8mm">8mm / Super 8</option>
+                    <option value="16mm">16mm / Super 16</option>
+                    <option value="35mm" selected>35mm / Super 35</option>
+                    <option value="65mm">65mm / Medium Format</option>
+                    <option value="no_remjet">No Remjet (CineStill)</option>
+                  </select>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-header"><label for="lab-hal-amount">Amount</label><span id="lab-val-hal-amount" class="slider-val">0%</span></div>
+                  <input id="lab-hal-amount" type="range" min="0" max="1" step="0.02" value="0" class="lab-range" />
+                </div>
+                <div class="slider-group">
+                  <div class="slider-header"><label for="lab-hal-radius">Rayon</label><span id="lab-val-hal-radius" class="slider-val">1.5</span></div>
+                  <input id="lab-hal-radius" type="range" min="0.5" max="3" step="0.1" value="1.5" class="lab-range" />
+                </div>
+                <div class="slider-group" style="margin-bottom: 4px;">
+                  <div class="slider-header"><label for="lab-hal-thresh">Seuil</label><span id="lab-val-hal-thresh" class="slider-val">72%</span></div>
+                  <input id="lab-hal-thresh" type="range" min="0.5" max="0.95" step="0.02" value="0.72" class="lab-range" />
+                </div>
+                <p id="lab-hal-profile-note" class="pending-profiles-note" style="margin: 2px 0 0;">
+                  35mm / Super 35 — Halo cinématographique rouge-orangé standard.
+                </p>
+              </div>
+
+              <div id="card-effect-bloom" class="effect-card">
+                <div class="effect-card-head">
+                  <span class="effect-card-title">BLOOM OPTIQUE</span>
+                  <span id="badge-effect-bloom" class="badge badge-idle">OFF</span>
+                </div>
+                <div class="field-stack" style="margin-bottom: 10px;">
+                  <label for="lab-bloom-profile" class="field-label">Profil Bloom</label>
+                  <select id="lab-bloom-profile" class="select-input">
+                    <option value="8mm">8mm</option>
+                    <option value="16mm">16mm</option>
+                    <option value="35mm" selected>35mm</option>
+                    <option value="65mm">65mm</option>
+                    <option value="promist">Black Pro-Mist 1/4</option>
+                  </select>
+                </div>
+                <div class="slider-group">
+                  <div class="slider-header"><label for="lab-bloom-amount">Amount</label><span id="lab-val-bloom-amount" class="slider-val">0%</span></div>
+                  <input id="lab-bloom-amount" type="range" min="0" max="1" step="0.02" value="0" class="lab-range" />
+                </div>
+                <div class="slider-group" style="margin-bottom: 4px;">
+                  <div class="slider-header"><label for="lab-bloom-radius">Rayon</label><span id="lab-val-bloom-radius" class="slider-val">1.8</span></div>
+                  <input id="lab-bloom-radius" type="range" min="0.5" max="3" step="0.1" value="1.8" class="lab-range" />
+                </div>
+                <p id="lab-bloom-profile-note" class="pending-profiles-note" style="margin: 2px 0 0;">
+                  35mm — Diffusion optique équilibrée des hautes lumières.
+                </p>
+              </div>
+
+              <div id="card-effect-damage" class="effect-card" style="margin-bottom: 0;">
+                <div class="effect-card-head">
+                  <span class="effect-card-title">FILM DAMAGE</span>
+                  <span id="badge-effect-damage" class="badge badge-idle">OFF</span>
+                </div>
+                <div class="field-stack" style="margin-bottom: 10px;">
+                  <label for="lab-damage-profile" class="field-label">Profil Film Damage</label>
+                  <select id="lab-damage-profile" class="select-input">
+                    <option value="none" selected>Aucun</option>
+                    <option value="8mm">8mm / Super 8</option>
+                    <option value="16mm">16mm Archive</option>
+                    <option value="35mm">35mm Projection</option>
+                    <option value="65mm">65mm Clean</option>
+                    <option value="grindhouse">Grindhouse</option>
+                  </select>
+                </div>
+                <div class="slider-group" style="margin-bottom: 4px;">
+                  <div class="slider-header"><label for="lab-damage-amount">Amount</label><span id="lab-val-damage-amount" class="slider-val">0%</span></div>
+                  <input id="lab-damage-amount" type="range" min="0" max="1" step="0.02" value="0" class="lab-range" />
+                </div>
+                <p id="lab-damage-profile-note" class="pending-profiles-note" style="margin: 2px 0 0;">
+                  Aucune poussière ni rayure — copie propre.
+                </p>
+              </div>
+            </div>
+
+            <!-- ===================================================
+                 10 — FILM GATE & VIGNETTE
+            ==================================================== -->
+            <div data-tool-panel="gate" class="hidden">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="lab-vignette">VIGNETTE OPTIQUE</label>
+                  <span id="lab-val-vignette" class="slider-val">0%</span>
+                </div>
+                <input id="lab-vignette" type="range" min="0" max="1" step="0.02" value="0" class="lab-range" />
+              </div>
+              <div class="field-stack" style="margin-bottom: 12px;">
+                <label for="lab-gate-preset" class="field-label">MASQUE FILM GATE</label>
+                <select id="lab-gate-preset" class="select-input">
+                  <option value="none" selected>Aucun masque (Plein cadre natif)</option>
+                  <option value="239">Cinémascope 2.39:1</option>
+                  <option value="185">Cinéma 1.85:1</option>
+                  <option value="43">Academy / Open Gate 4:3</option>
+                  <option value="super8">Fenêtre Super 8 / 16 mm (coins arrondis)</option>
+                </select>
+              </div>
+              <div class="slider-group" style="margin-bottom: 0;">
+                <div class="slider-header">
+                  <label for="lab-gate-round">ARRONDI DES COINS</label>
+                  <span id="lab-val-gate-round" class="slider-val">0%</span>
+                </div>
+                <input id="lab-gate-round" type="range" min="0" max="1" step="0.05" value="0" class="lab-range" />
+              </div>
+            </div>
+
+            <!-- ===================================================
+                 11 — SCOPES TEMPS RÉEL (HISTOGRAMME / PARADE / WAVEFORM / VECTORSCOPE)
+            ==================================================== -->
+            <div data-tool-panel="scopes" class="hidden">
+              <div class="segmented-pills" role="group" aria-label="Mode de scope vidéo">
+                <button type="button" class="seg-pill is-active" data-scope-mode="histogram">Histogramme</button>
+                <button type="button" class="seg-pill" data-scope-mode="parade">Parade RGB</button>
+                <button type="button" class="seg-pill" data-scope-mode="waveform">Waveform</button>
+                <button type="button" class="seg-pill" data-scope-mode="vectorscope">Vectorscope</button>
+              </div>
+
+              <div class="scope-monitor-box">
+                <canvas id="lab-scope-canvas" class="scope-canvas" aria-label="Scope vidéo temps réel"></canvas>
+              </div>
+
+              <div class="scope-metrics-grid">
+                <div class="scope-metric-card">
+                  <span class="scope-metric-label">IRE MOY.</span>
+                  <strong id="scope-val-ire" class="scope-metric-val">—</strong>
+                </div>
+                <div class="scope-metric-card">
+                  <span class="scope-metric-label">ÉCRÊTAGE</span>
+                  <strong id="scope-val-clip" class="scope-metric-val">—</strong>
+                </div>
+                <div class="scope-metric-card">
+                  <span class="scope-metric-label">NOIRS</span>
+                  <strong id="scope-val-crush" class="scope-metric-val">—</strong>
+                </div>
+                <div class="scope-metric-card">
+                  <span class="scope-metric-label">RGB %</span>
+                  <strong id="scope-val-rgb" class="scope-metric-val">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- ===================================================
+                 12 — PRESETS CINÉMA & PRESETS UTILISATEUR (INDEXEDDB + JSON)
+            ==================================================== -->
+            <div data-tool-panel="presets" class="hidden">
+              <div class="preset-save-box">
+                <div class="darkroom-sublabel" style="margin-top: 0;">ENREGISTRER LE LOOK ACTUEL</div>
+                <div class="preset-save-row">
+                  <input id="lab-preset-name" type="text" maxlength="48" placeholder="Ex : Nuit Cotonou 500T..." class="text-input preset-name-input" aria-label="Nom du preset" />
+                  <select id="lab-preset-category" class="select-input preset-cat-select" aria-label="Catégorie du preset">
+                    <option value="Personnel">Perso</option>
+                    <option value="Cinéma">Cinéma</option>
+                    <option value="Nuit">Nuit</option>
+                    <option value="Portrait">Portrait</option>
+                    <option value="Argentique">Argentique</option>
+                  </select>
+                  <button id="btn-lab-save-preset" type="button" class="btn btn-primary btn-sm">Enregistrer</button>
+                </div>
+              </div>
+
+              <div class="preset-toolbar-row">
+                <div class="brand-filter-row" style="margin-bottom: 0;" role="group" aria-label="Filtrer les presets">
+                  <button type="button" class="brand-pill is-active" data-preset-filter="ALL">TOUS</button>
+                  <button type="button" class="brand-pill" data-preset-filter="BUILTIN">OBS</button>
+                  <button type="button" class="brand-pill" data-preset-filter="USER">MES PRESETS</button>
+                </div>
+                <div class="btn-row" style="gap: 6px;">
+                  <button id="btn-lab-export-presets" type="button" class="btn btn-secondary btn-sm" style="padding: 5px 9px; font-size: 11px;">Exporter JSON</button>
+                  <label class="btn btn-secondary btn-sm" style="padding: 5px 9px; font-size: 11px; cursor: pointer;">
+                    Importer
+                    <input id="input-lab-import-presets" type="file" accept=".json,application/json" class="sr-only" />
+                  </label>
+                </div>
+              </div>
+
+              <div id="lab-preset-cards" class="preset-cards-grid"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Barre de transport & actions fixe en bas (maquettes 05–09) -->
+      <div class="lab-bottom-transport">
+        <div class="lab-transport-group">
+          <button id="btn-lab-split-toggle" type="button" class="lab-tbtn" title="Comparaison Split 50%" aria-label="Split 50%">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 3v18"/></svg>
+          </button>
+          <button id="btn-lab-save-project" type="button" class="lab-tbtn" title="Enregistrer dans le projet" aria-label="Enregistrer projet">
+            <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+          </button>
+        </div>
+
+        <div class="lab-transport-group">
+          <button id="btn-lab-start" type="button" disabled class="lab-tbtn" title="Début" aria-label="Retour au début">
+            <svg viewBox="0 0 24 24"><path d="M6 6v12"/><polygon points="18 6 9 12 18 18 18 6" fill="currentColor" stroke="none"/></svg>
+          </button>
+          <button id="btn-lab-play" type="button" disabled class="lab-tbtn lab-tbtn-play" aria-label="Lecture / Pause">▶</button>
+          <button id="btn-lab-step" type="button" disabled class="lab-tbtn" title="Avancer d'une image (+1)" aria-label="Image suivante">
+            <svg viewBox="0 0 24 24"><path d="M18 6v12"/><polygon points="6 6 15 12 6 18 6 6" fill="currentColor" stroke="none"/></svg>
+          </button>
+        </div>
+
+        <div class="lab-transport-group">
+          <button id="btn-lab-mute" type="button" class="lab-tbtn is-active" title="Couper le son" aria-label="Son activé — appuyer pour couper">
+            <svg id="icon-lab-sound-on" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-lab-sound-off" viewBox="0 0 24 24" class="hidden"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button type="button" class="lab-tbtn" data-lab-reset title="Réinitialiser" aria-label="Réinitialiser">
+            <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+          </button>
+          <button type="button" class="lab-tbtn" data-nav-trigger="home" title="Quitter le Laboratoire" aria-label="Fermer le Laboratoire">
+            <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         EXPORTATION & VÉRIFICATION MP4
+    ========================================================== -->
+    <section id="view-export" class="view-section" aria-label="Exportation vidéo">
+      <div class="screen-heading-row" style="align-items: center;">
+        <div>
+          <p class="screen-kicker">12 — EXPORTATION LOCALE</p>
+          <h2 class="screen-title" style="font-size: 22px;">Exportation MP4 &amp; Audio</h2>
+          <p id="exp-source-summary" class="screen-subline">AUCUNE SOURCE ACTIVE DANS LE LABORATOIRE</p>
+        </div>
+        <span id="exp-config-badge" class="badge badge-idle">Vérification...</span>
+      </div>
+
+      <div class="panel">
+        <div class="alert-box alert-ok" style="margin-bottom: 14px;">
+          <strong>Exportation locale GPU + Audio AAC :</strong> pipeline GPU isolé (WebGL2/WebCodecs) avec bascule automatique vers l’encodeur natif MP4 + Audio AAC sur iPhone Safari pour garantir le rendu et le son synchronisé.
+        </div>
+
+        <div class="export-grid">
+          <div class="field-stack">
+            <label for="exp-resolution" class="field-label">Résolution</label>
+            <select id="exp-resolution" class="select-input">
+              <option value="native" selected>Résolution native</option>
+              <option value="720p">720p (1280×720)</option>
+              <option value="1080p">1080p (1920×1080)</option>
+              <option value="2k">2K (2048×1080)</option>
+              <option value="4k">4K (3840×2160)</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label for="exp-fps" class="field-label">Fréquence d'images</label>
+            <select id="exp-fps" class="select-input">
+              <option value="23.976">23,976 fps</option>
+              <option value="24" selected>24 fps</option>
+              <option value="25">25 fps</option>
+              <option value="29.97">29,97 fps</option>
+              <option value="30">30 fps</option>
+              <option value="50">50 fps</option>
+              <option value="59.94">59,94 fps</option>
+              <option value="60">60 fps</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label for="exp-codec" class="field-label">Format &amp; Codec</label>
+            <select id="exp-codec" class="select-input">
+              <option value="avc" selected>MP4 · H.264 (AVC)</option>
+              <option value="hevc">MP4 · HEVC (H.265)</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label for="exp-bitrate" class="field-label">Qualité / Débit</label>
+            <select id="exp-bitrate" class="select-input">
+              <option value="10000000">Standard (10 Mbps)</option>
+              <option value="20000000" selected>Haute (20 Mbps)</option>
+              <option value="45000000">Cinéma (45 Mbps)</option>
+              <option value="80000000">Master (80 Mbps)</option>
+            </select>
+          </div>
+          <div class="field-stack">
+            <label for="exp-audio" class="field-label">Piste Audio</label>
+            <select id="exp-audio" class="select-input">
+              <option value="keep" selected>Conserver &amp; sync (AAC)</option>
+              <option value="mute">Vidéo seule (muet)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-exp-start" type="button" disabled class="btn btn-primary">Lancer l'export MP4 local</button>
+          <button id="btn-exp-cancel" type="button" class="btn btn-danger hidden">Annuler</button>
+          <button type="button" class="btn btn-secondary" data-nav-trigger="lab">Retour au Laboratoire</button>
+        </div>
+      </div>
+
+      <!-- Progression -->
+      <div id="exp-progress-panel" class="panel hidden">
+        <div class="panel-header" style="margin-bottom: 8px;">
+          <span id="exp-stage-text" class="mono" style="font-size: 12px; color: var(--text-primary);">Initialisation...</span>
+          <span id="exp-pct-text" class="mono" style="font-size: 12px; font-weight: 700; color: var(--gold);">0%</span>
+        </div>
+        <div class="progress-track">
+          <div id="exp-progress-fill" class="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- Vérification -->
+      <div id="exp-result-panel" class="panel hidden">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title">FICHIER EXPORTÉ &amp; VÉRIFICATION RÉELLE</h3>
+            <p class="muted-text" style="margin-top: 3px;">Caractéristiques relues directement depuis le fichier MP4 généré.</p>
+          </div>
+          <div class="btn-row">
+            <a id="btn-exp-download" href="#" download="obs-film-lab-export.mp4" class="btn btn-primary btn-sm">Télécharger (.mp4)</a>
+            <button id="btn-exp-share-ios" type="button" class="btn btn-gold-outline btn-sm">Photos / Fichiers</button>
+          </div>
+        </div>
+
+        <div id="exp-audio-warning" class="alert-box alert-warn hidden"></div>
+
+        <div class="grid-2" style="margin-bottom: 14px;">
+          <div class="kpi-card"><div class="kpi-label">Taille / Conteneur</div><div id="exp-verif-size" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Codec détecté</div><div id="exp-verif-codec" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Résolution / Cadence</div><div id="exp-verif-res" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Piste audio vérifiée</div><div id="exp-verif-audio" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Temps moyens / image</div><div id="exp-verif-perf" class="kpi-value">—</div></div>
+          <div class="kpi-card"><div class="kpi-label">Durée totale &amp; VF</div><div id="exp-verif-speed" class="kpi-value">—</div></div>
+        </div>
+
+        <div class="video-stage">
+          <video id="exp-verify-video" controls playsinline webkit-playsinline="true" x-webkit-airplay="deny" disablePictureInPicture controlsList="nofullscreen" preload="auto"></video>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DIAGNOSTIC & CAPACITÉS DU NAVIGATEUR
+    ========================================================== -->
+    <section id="view-diagnostic" class="view-section" aria-label="Diagnostic des capacités">
+      <div class="screen-heading-row" style="align-items: center;">
+        <div>
+          <p class="screen-kicker">DIAGNOSTIC MATÉRIEL</p>
+          <h2 class="screen-title" style="font-size: 22px;">Capacités réelles de l'appareil</h2>
+        </div>
+        <div class="btn-row">
+          <button id="btn-run-probe" type="button" class="btn btn-primary btn-sm">Relancer</button>
+          <button id="btn-copy-probe" type="button" class="btn btn-secondary btn-sm">JSON</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">GPU &amp; Architecture WebGPU</h3>
+            <span id="diag-gpu-status" class="badge badge-idle">—</span>
+          </div>
+          <div id="diag-gpu-list" class="data-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Stockage, OPFS &amp; Hors-ligne</h3>
+            <span id="diag-storage-status" class="badge badge-idle">—</span>
+          </div>
+          <div id="diag-storage-list" class="data-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">VideoDecoder (Matériel)</h3>
+            <span id="diag-dec-status" class="badge badge-idle">—</span>
+          </div>
+          <div id="diag-dec-list" class="data-list"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">VideoEncoder (Matériel)</h3>
+            <span id="diag-enc-status" class="badge badge-idle">—</span>
+          </div>
+          <div id="diag-enc-list" class="data-list"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="panel-title">Formats de pixels VideoFrame &amp; Audio WebCodecs</h3>
+          <span id="diag-pix-status" class="badge badge-idle">—</span>
+        </div>
+        <div class="grid-2">
+          <div id="diag-pix-list" class="data-list"></div>
+          <div id="diag-audio-list" class="data-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         13 — PARAMÈTRES, SAUVEGARDE & PWA
+    ========================================================== -->
+    <section id="view-settings" class="view-section" aria-label="Paramètres">
+      <div class="screen-heading-row" style="align-items: center;">
+        <div>
+          <p class="screen-kicker">13 — PARAMÈTRES</p>
+          <h2 class="screen-title" style="font-size: 22px;">Paramètres &amp; Sauvegarde</h2>
+        </div>
+        <button type="button" class="btn btn-gold-outline btn-sm" data-nav-trigger="diagnostic">Diagnostic matériel</button>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Sauvegarde locale &amp; confidentialité</h3>
+            <span id="settings-backup-badge" class="badge badge-warn">À sauvegarder</span>
+          </div>
+          <p class="muted-text" style="margin-bottom: 14px;">
+            Aucune donnée ne quitte cet appareil. Exportez régulièrement vos projets et réglages en JSON local (rappel automatique tous les 7 jours).
+          </p>
+          <div class="data-list" style="margin-bottom: 14px;">
+            <div class="data-row">
+              <div class="data-row-main">
+                <div class="data-row-label">Dernière sauvegarde locale</div>
+                <div id="settings-last-backup" class="data-row-sub">Aucune sauvegarde enregistrée</div>
+              </div>
+              <span id="settings-countdown" class="badge badge-idle">7j</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-export-backup" type="button" class="btn btn-primary btn-sm">Exporter sauvegarde (.json)</button>
+            <label class="btn btn-secondary btn-sm">
+              Restaurer (.json)
+              <input id="input-restore-backup" type="file" accept="application/json,.json" class="sr-only" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Installation PWA &amp; Cache hors-ligne</h3>
+            <span id="settings-sw-badge" class="badge badge-idle">Service Worker</span>
+          </div>
+          <div class="data-list" style="margin-bottom: 14px;">
+            <div class="data-row">
+              <div class="data-row-main">
+                <div class="data-row-label">Mode d'exécution</div>
+                <div id="settings-display-mode" class="data-row-sub">—</div>
+              </div>
+            </div>
+            <div class="data-row">
+              <div class="data-row-main">
+                <div class="data-row-label">Installer sur iPhone (Safari)</div>
+                <div class="data-row-sub">Ouvrir l'URL HTTPS privée dans Safari → Partager → Sur l'écran d'accueil.</div>
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-refresh-cache" type="button" class="btn btn-secondary btn-sm">Vérifier / actualiser le cache</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase 8 : Optimisation 4K, Garde Mémoire/Thermique & Validation Finale -->
+      <div class="grid-2" style="margin-top: 14px;">
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Optimisation 4K, Mémoire &amp; Thermique iOS</h3>
+            <span id="perf-thermal-badge" class="badge badge-ok">NOMINAL</span>
+          </div>
+          <div class="data-list" style="margin-bottom: 12px;">
+            <div class="data-row">
+              <div class="data-row-main">
+                <div class="data-row-label">État thermique &amp; latence GPU</div>
+                <div id="perf-thermal-val" class="data-row-sub">Nominal · En attente de lecture</div>
+              </div>
+            </div>
+            <div class="data-row">
+              <div class="data-row-main">
+                <div class="data-row-label">Mémoire estimée (plafond Jetsam iOS)</div>
+                <div id="perf-ram-val" class="data-row-sub">—</div>
+              </div>
+            </div>
+            <div class="data-row">
+              <div class="data-row-main">
+                <div class="data-row-label">Stockage hors-ligne local</div>
+                <div id="perf-storage-val" class="data-row-sub">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group" style="margin-bottom: 10px;">
+            <label for="perf-preview-policy" class="control-label" style="display:block; margin-bottom:6px; font-size:12px; color:#A8A6A0;">Résolution d'aperçu en lecture (export toujours 100 % natif)</label>
+            <select id="perf-preview-policy" class="select-input">
+              <option value="auto" selected>Auto 4K (1080p stable fluide · Export 4K natif)</option>
+              <option value="native">4K Natif 1:1 permanent (qualité maximale)</option>
+              <option value="1080p">Équilibré (1080p max)</option>
+              <option value="720p">Éco Thermique (720p max)</option>
+            </select>
+          </div>
+
+          <label style="display:flex; align-items:center; gap:10px; font-size:12px; color:#D7D4CE; margin-bottom:14px; cursor:pointer;">
+            <input id="perf-thermal-pacing" type="checkbox" checked />
+            <span>Pacing thermique Metal/VideoToolbox en export 4K (anti-surchauffe)</span>
+          </label>
+
+          <div class="btn-row" style="margin-bottom: 10px;">
+            <button id="btn-perf-bench-4k" type="button" class="btn btn-gold-outline btn-sm">Benchmark GPU 4K (60 img)</button>
+            <button id="btn-perf-release-mem" type="button" class="btn btn-secondary btn-sm">Libérer mémoire GPU</button>
+          </div>
+          <div class="data-row" style="padding: 8px 10px; background: rgba(255,255,255,0.02); border-radius: 8px;">
+            <div class="data-row-main">
+              <div class="data-row-label">Dernier benchmark 4K UHD (3840×2160)</div>
+              <div id="perf-bench-result" class="data-row-sub">Non exécuté</div>
+            </div>
+            <span id="perf-bench-badge" class="badge badge-idle">4K</span>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Validation Finale · OBS FILM LAB v1.0</h3>
+            <span id="perf-validation-badge" class="badge badge-idle">En cours</span>
+          </div>
+          <p class="muted-text" style="margin-bottom: 12px;">
+            Vérification automatisée de l'ensemble des 8 phases (PWA hors-ligne, GPU, Dehancer Pro, Scopes, Export CFR + Audio &gt; 250 Mo, Garde 4K).
+          </p>
+          <div id="perf-validation-list" class="data-list" style="margin-bottom: 14px;"></div>
+          <div class="btn-row">
+            <button id="btn-perf-run-validation" type="button" class="btn btn-primary btn-sm">Relancer la validation v1.0</button>
+            <button id="btn-perf-export-report" type="button" class="btn btn-secondary btn-sm">Exporter rapport (.json)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Navigation mobile 5 onglets Darkroom (maquette 01) -->
+  <nav class="mobile-nav" aria-label="Navigation mobile">
+    <button type="button" class="mobile-tab" data-nav="home" aria-current="page">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+      <span>Accueil</span>
+    </button>
+    <button type="button" class="mobile-tab" data-nav="projects">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      <span>Bibliothèque</span>
+    </button>
+    <button type="button" class="mobile-tab" data-nav="import">
+      <svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+      <span>Importation</span>
+    </button>
+    <button type="button" class="mobile-tab" data-nav="lab">
+      <svg viewBox="0 0 24 24"><path d="M4 17c3 0 4-10 8-10s5 10 8 10"/><path d="M4 12h16" stroke-dasharray="2 3"/></svg>
+      <span>Traitement</span>
+    </button>
+    <button type="button" class="mobile-tab" data-nav="settings">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="#0B0B0D"/><circle cx="15" cy="12" r="2" fill="#0B0B0D"/><circle cx="10" cy="18" r="2" fill="#0B0B0D"/></svg>
+      <span>Paramètres</span>
+    </button>
+  </nav>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

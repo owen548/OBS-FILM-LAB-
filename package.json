@@ -1,0 +1,10 @@
+{
+  "name": "obs-film-lab",
+  "version": "0.6.0-phase6",
+  "private": true,
+  "type": "module",
+  "description": "OBS FILM LAB — Laboratoire local de traitement vidéo et simulation argentique (OWEN BOOMS STUDIO)",
+  "scripts": {
+    "dev": "python -m http.server 8080"
+  }
+}
