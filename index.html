@@ -2747,6 +2747,169 @@ select,
   overflow-wrap: anywhere;
 }
 
+/* ==========================================================================
+   OPTIMISATION ÉCRAN iPHONE 18 PRO (402 × 874 pt · 6.3" Pro OLED · @3x) (v17)
+   ========================================================================== */
+@media (max-width: 460px) {
+  html, body {
+    font-size: 14px;
+    line-height: 1.42;
+  }
+
+  .app-header {
+    padding-top: max(env(safe-area-inset-top, 0px), 8px);
+  }
+
+  .header-inner {
+    padding: 8px 14px;
+    min-height: 46px;
+  }
+
+  .app-main {
+    padding: 14px 14px 64px;
+  }
+
+  /* Studio Lab calibré sur la hauteur utile 874pt (Dynamic Island + Home Bar) */
+  body.is-lab-fullscreen .app-main {
+    padding: max(env(safe-area-inset-top, 0px), 6px) 0 0 0;
+  }
+
+  .lab-top-bar {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 12px;
+    min-height: 42px;
+  }
+
+  .lab-top-bar .lab-file-title,
+  .lab-top-bar .lab-status-pill {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+  }
+
+  .lab-stage-wrap {
+    flex: 1 1 auto;
+    min-height: 210px;
+    padding: 4px 10px;
+  }
+
+  .lab-module-tabs {
+    padding: 0 10px;
+    min-height: 38px;
+  }
+
+  .lab-mod-tab {
+    font-size: 12px;
+    padding: 9px 10px 8px;
+  }
+
+  /* Tiroir d'outils optimisé 402×874 : grande vidéo + 2-3 rangées visibles + scroll total */
+  .lab-bottom-sheet {
+    flex: 0 1 40dvh;
+    max-height: 42dvh;
+    margin: 4px auto 4px;
+    padding: 0 10px;
+  }
+
+  .lab-sheet-header {
+    padding: 8px 12px;
+    min-height: 40px;
+  }
+
+  .lab-sheet-title {
+    font-size: 10.5px;
+  }
+
+  .lab-sheet-body {
+    padding: 10px 12px 68px;
+  }
+
+  .stock-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stock-card {
+    padding: 8px;
+    gap: 5px;
+  }
+
+  .stock-swatch {
+    height: 34px;
+  }
+
+  .stock-name {
+    font-size: 12px;
+  }
+
+  .stock-brand,
+  .stock-type {
+    font-size: 9.5px;
+  }
+
+  .brand-filter-row {
+    gap: 6px;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+  }
+
+  .brand-pill {
+    font-size: 10px;
+    padding: 6px 10px;
+    min-height: 30px;
+  }
+
+  /* Curseurs et contrôles calibrés Apple HIG pour le pouce sur 402pt */
+  .slider-group {
+    margin-bottom: 12px;
+  }
+
+  .slider-label {
+    font-size: 12px;
+  }
+
+  .slider-val {
+    font-size: 11px;
+  }
+
+  input[type="range"] {
+    height: 28px;
+  }
+
+  .pipeline-row {
+    padding: 10px 11px;
+    min-height: 44px;
+  }
+
+  .btn,
+  .select-input,
+  .input-text {
+    min-height: 40px;
+    font-size: 13px;
+  }
+
+  .mobile-nav {
+    padding: 6px 4px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    min-height: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-tab {
+    font-size: 10px;
+    gap: 3px;
+    padding: 4px 2px;
+  }
+
+  .mobile-tab svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
 </style>
 </head>
 <body>
