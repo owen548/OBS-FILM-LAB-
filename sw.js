@@ -1,8 +1,8 @@
 /**
- * OBS FILM LAB — Service Worker iPhone Local PWA (v1.0 Flat GitHub Pages)
+ * OBS FILM LAB — Service Worker Vertical iPhone (v11 : Export corrigé + Débruitage organique + Netteté + Rotation 90°)
  */
 
-const CACHE_NAME = 'obs-film-lab-iphone-v1';
+const CACHE_NAME = 'obs-film-lab-iphone-v15';
 
 const APP_SHELL_ASSETS = [
   './',

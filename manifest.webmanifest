@@ -1,7 +1,7 @@
 {
   "name": "OBS FILM LAB",
   "short_name": "OBS Film Lab",
-  "description": "Laboratoire local de traitement vidéo et simulation argentique — OWEN BOOMS STUDIO",
+  "description": "Laboratoire local de traitement vidéo, débruitage organique, netteté cinéma et simulation argentique — OWEN BOOMS STUDIO",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
