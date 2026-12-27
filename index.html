@@ -2526,7 +2526,7 @@ body {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   overscroll-behavior-x: none;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
 /* Zéro double safe-area en haut dans le Labo : .lab-topbar gère déjà safe-area-inset-top */
@@ -2629,14 +2629,31 @@ body.is-lab-fullscreen .app-main {
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
   overscroll-behavior-x: none;
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
 
-.lab-sheet-body > *,
-.lab-sheet-body .pipeline-row,
+.print-cards-strip,
+.brand-filter-row,
+.lab-module-tabs {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+
+.print-cards-strip {
+  scroll-snap-type: x proximity;
+  padding: 2px 2px 8px;
+}
+
+.print-card {
+  flex: 0 0 132px;
+  scroll-snap-align: start;
+  touch-action: pan-x pan-y;
+}
+
 .lab-sheet-body .stock-card,
-.lab-sheet-body .print-card,
-.lab-sheet-body .preset-card {
+.lab-sheet-body .preset-card,
+.lab-sheet-body .pipeline-row {
   touch-action: pan-y;
 }
 
@@ -11597,6 +11614,13 @@ class LabController {
         const card = e.target.closest('[data-print-id]');
         if (!card) return;
         this.params.printId = card.dataset.printId;
+        if (this.params.printId !== 'none' && (!this.params.printStrength || this.params.printStrength <= 0.01)) {
+          this.params.printStrength = 0.85;
+          const strEl = document.getElementById('lab-print-strength');
+          const strVal = document.getElementById('lab-val-print-strength');
+          if (strEl) strEl.value = '0.85';
+          if (strVal) strVal.textContent = '85%';
+        }
         const sel = document.getElementById('lab-print-film');
         if (sel) sel.value = this.params.printId;
         this.renderPrintCards();
