@@ -2,7 +2,7 @@
  * OBS FILM LAB — Service Worker Vertical iPhone (v11 : Export corrigé + Débruitage organique + Netteté + Rotation 90°)
  */
 
-const CACHE_NAME = 'obs-film-lab-iphone-v18';
+const CACHE_NAME = 'obs-film-lab-iphone-v17';
 
 const APP_SHELL_ASSETS = [
   './',
